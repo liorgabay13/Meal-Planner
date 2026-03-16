@@ -1,0 +1,3826 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>התפריט של ליאור</title>
+<style>
+:root{
+  --bg:#fff7fb; --card:#ffffff; --text:#4e3140; --muted:#866878;
+  --accent:#ec8fb4; --accent2:#ffd7e6; --line:#f2dbe5; --shadow:0 10px 28px rgba(151,85,110,.10);
+  --green:#79be8b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,#fff4f8 0%,#fffdfd 100%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{padding-bottom:88px}
+input[type=radio][name=tab]{display:none}
+.app{max-width:520px;margin:0 auto}
+.topbar{position:sticky;top:0;z-index:10;padding:18px 16px 12px;background:rgba(255,247,251,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar h1{margin:0;font-size:36px;line-height:1.1;text-align:center;font-weight:800;color:#6a4454}
+.topbar h1::after{
+  content:"";
+  display:block;
+  width:72px;
+  height:2px;
+  margin:10px auto 0;
+  background:#f1c7d8;
+  border-radius:999px;
+}
+.topbar p{text-align:center;margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.quick-nav{display:flex;gap:8px;overflow:auto;padding-top:12px;scrollbar-width:none}
+.quick-nav::-webkit-scrollbar{display:none}
+.quick-nav label{flex:0 0 auto;padding:10px 14px;border-radius:999px;background:var(--accent2);border:1px solid #f6bfd3;color:#8a4d67;font-size:14px;font-weight:600}
+.panel{display:none;padding:16px}
+.panel-inner{display:grid;gap:18px}
+.hero-card,.soft-card,.day-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.hero-card{text-align:right;padding:16px 18px;}
+.hero-card h2{text-align:right;margin:0 0 6px 0;}
+.hero-card p{margin:0;color:var(--muted);line-height:1.6}
+.soft-card{padding:16px;margin-bottom:6px}
+.soft-card h3,.day-card h3{margin:0 0 10px;color:#d1608d}
+.soft-card ul{margin:0;padding-right:18px;line-height:1.7}
+.times-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.time-box{background:#fff0f6;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;font-size:13px;line-height:1.5}
+.choices{display:grid;gap:10px}
+.choice-pill{display:block}
+.choice-pill input{display:none}
+.choice-pill span{display:block;padding:12px 14px;border-radius:16px;background:#fff7fb;border:1px solid var(--line);line-height:1.55}
+.choice-pill input:checked + span{background:#ffe3ee;border-color:#f3a8c5;color:#8d4763;font-weight:700}
+.day-card{padding:14px}
+.meal-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px dashed #f0dde6;cursor:pointer}
+.meal-row:first-of-type{border-top:none;padding-top:0}
+.meal-check{margin-top:14px;accent-color:var(--green);width:20px;height:20px;flex:0 0 auto}
+.time-chip{min-width:58px;text-align:center;background:#fff0f6;border:1px solid var(--line);border-radius:12px;padding:7px 6px;font-size:12px;font-weight:700;color:#a15372;flex:0 0 auto}
+.meal-text{display:block}
+.meal-title{display:block;font-weight:700;margin-bottom:4px}
+.meal-desc{display:block;font-size:14px;line-height:1.55;color:#5a3947}
+.meal-row.done .meal-title,.meal-row.done .meal-desc{text-decoration:line-through;opacity:.65}
+.daily-water{margin-top:14px;padding-top:12px;border-top:1px dashed #f0dde6}
+.daily-water-title{font-weight:700;color:#9a5372;margin-bottom:8px}
+.water-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.water-cup input{display:none}
+.water-cup span{display:flex;align-items:center;justify-content:center;height:54px;border-radius:18px;background:#fff7fb;border:1px solid var(--line);font-weight:700;color:#9b6b80}
+.water-cup input:checked + span{background:#dff4ff;border-color:#8cd0f2;color:#2d6b8a}
+.muted{color:var(--muted);margin:0 0 12px}
+.ingredients-title{margin:0 0 6px;font-weight:700;color:#c25f88}
+.ingredients{margin:0;line-height:1.65}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.bottom-scroll{max-width:520px;margin:0 auto;display:flex;gap:8px;overflow:auto;padding:10px 10px 12px;scrollbar-width:none}
+.bottom-scroll::-webkit-scrollbar{display:none}
+.bottom-scroll label{flex:0 0 auto;min-width:74px;text-align:center;padding:10px 12px;border-radius:16px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:700;color:#7f5b6b}
+#tab-overview:checked ~ .app .quick-nav label[for="tab-overview"],
+#tab-week1:checked ~ .app .quick-nav label[for="tab-week1"],
+#tab-week2:checked ~ .app .quick-nav label[for="tab-week2"],
+#tab-week3:checked ~ .app .quick-nav label[for="tab-week3"],
+#tab-week4:checked ~ .app .quick-nav label[for="tab-week4"],
+#tab-fatloss:checked ~ .app .quick-nav label[for="tab-fatloss"],
+#tab-ideas:checked ~ .app .quick-nav label[for="tab-ideas"],
+#tab-overview:checked ~ .bottom-nav .bottom-scroll label[for="tab-overview"],
+#tab-week1:checked ~ .bottom-nav .bottom-scroll label[for="tab-week1"],
+#tab-week2:checked ~ .bottom-nav .bottom-scroll label[for="tab-week2"],
+#tab-week3:checked ~ .bottom-nav .bottom-scroll label[for="tab-week3"],
+#tab-week4:checked ~ .bottom-nav .bottom-scroll label[for="tab-week4"],
+#tab-fatloss:checked ~ .bottom-nav .bottom-scroll label[for="tab-fatloss"],
+#tab-ideas:checked ~ .bottom-nav .bottom-scroll label[for="tab-ideas"]{
+  background:var(--accent); color:#fff; border-color:var(--accent);
+}
+#tab-overview:checked ~ .app .panel#overview,
+#tab-week1:checked ~ .app .panel#week1,
+#tab-week2:checked ~ .app .panel#week2,
+#tab-week3:checked ~ .app .panel#week3,
+#tab-week4:checked ~ .app .panel#week4,
+#tab-fatloss:checked ~ .app .panel#fatloss,
+#tab-ideas:checked ~ .app .panel#ideas{display:block}
+@media (max-width:390px){
+  .times-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar h1{margin:0;font-size:36px;line-height:1.1;text-align:center;font-weight:800;color:#6a4454}
+  .water-grid{grid-template-columns:repeat(4,1fr)}
+}
+
+.recipe-item{padding:10px 0;border-top:1px dashed #f0dde6}
+.recipe-item:first-of-type{border-top:none;padding-top:0}
+
+.today-date{font-size:18px;font-weight:700;color:#a15372}
+.today-water-count{
+  font-size:16px;
+  font-weight:600;
+  color:#6a4454;
+  margin-top:4px;
+  direction:ltr;
+  text-align:right;
+}
+
+
+
+.today-date{font-size:20px;font-weight:700;color:#a15372}
+.today-water-count{
+  font-size:16px;
+  font-weight:600;
+  color:#6a4454;
+  margin-top:4px;
+  direction:ltr;
+  text-align:right;
+}
+.progress-wrap{display:flex;align-items:center;gap:10px}
+.progress-bar{flex:1;height:14px;background:#fdeaf2;border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#f3a8c5,#ec8fb4)}
+.progress-text{
+  font-weight:600;
+  color:#9a5372;
+  font-size:14px;
+  min-width:36px;
+  text-align:left;
+  direction:ltr;
+}
+
+
+/* calendar dynamic weeks */
+#tab-week5:checked ~ .app .quick-nav label[for="tab-week5"],
+#tab-week6:checked ~ .app .quick-nav label[for="tab-week6"],
+#tab-week5:checked ~ .bottom-nav .bottom-scroll label[for="tab-week5"],
+#tab-week6:checked ~ .bottom-nav .bottom-scroll label[for="tab-week6"]{
+  background:var(--accent); color:#fff; border-color:var(--accent);
+}
+#tab-week5:checked ~ .app .panel#week5,
+#tab-week6:checked ~ .app .panel#week6{display:block}
+.day-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.day-date{font-size:14px;font-weight:700;color:#a15372;background:#fff0f6;border:1px solid var(--line);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.day-card.outside-month .day-date{background:#f7f1f4;color:#9f8893}
+.calendar-week-note{font-size:13px;color:var(--muted);margin-top:6px;text-align:center}
+.is-today{border-color:#f0a2bf; box-shadow:0 0 0 2px rgba(236,143,180,.12), var(--shadow)}
+.hidden-week-label{display:none !important}
+.hidden-week-panel{display:none !important}
+
+.weekly-summary-card{
+  background:linear-gradient(180deg,#fff 0%,#fff6fa 100%);
+}
+.weekly-encouragement{
+  color:#8d4763;
+  font-weight:600;
+  margin:0 0 12px;
+}
+.weekly-summary-grid{
+  display:grid;
+  gap:10px;
+}
+.weekly-stat{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:12px;
+}
+.weekly-stat-label{
+  color:#9a5372;
+  font-weight:700;
+  margin-bottom:6px;
+}
+.weekly-stat-value{
+  font-size:24px;
+  font-weight:700;
+  color:#6a4454;
+  direction:ltr;
+  text-align:right;
+}
+.weekly-stat-sub{
+  color:var(--muted);
+  line-height:1.55;
+}
+.weekly-focus-card{
+  background:linear-gradient(180deg,#fff9fc 0%,#fff3f8 100%);
+  border:1px solid #f3c2d6;
+  border-radius:22px;
+  text-align:center;
+}
+.weekly-focus-text{
+  margin:0;
+  font-size:16px;
+  font-weight:600;
+  color:#6a4454;
+}
+
+
+.today-highlight-row{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:14px;
+}
+.today-highlight{
+padding:18px;
+border-radius:24px;
+background:linear-gradient(180deg,#fff 0%,#fff2f7 100%);
+border:1px solid #f3c2d6;
+box-shadow:0 12px 30px rgba(151,85,110,.14);
+}
+.today-highlight h3{
+font-size:18px;
+margin:0 0 8px;
+color:#d1608d;
+}
+.today-highlight .today-date{
+font-size:22px;
+}
+#daily-tip-text{
+font-size:15px;
+line-height:1.6;
+margin:0;
+}
+@media (max-width:520px){
+  .today-highlight-row{grid-template-columns:1fr 1fr}
+}
+
+
+.quick-nav label{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+}
+.week-nav-dates{
+  font-size:11px;
+  color:#9a5372;
+  font-weight:500;
+}
+
+
+.today-live-box{
+  background:linear-gradient(180deg,#fff9fc 0%,#fff3f8 100%);
+  border:1px solid #f3c2d6;
+  border-radius:22px;
+  text-align:center;
+}
+.today-live-box h3{
+  margin-bottom:8px;
+}
+
+
+.today-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+@media (max-width:640px){
+  .today-row{
+    grid-template-columns:1fr;
+  }
+}
+
+
+.today-live-box p,
+.today-live-box .muted{
+  text-align:center;
+}
+
+
+.topbar p{
+  text-align:center !important;
+}
+
+.today-highlight{
+  text-align:center !important;
+}
+
+.today-highlight h3,
+.today-highlight .today-date,
+.today-highlight p{
+  text-align:center !important;
+}
+
+.today-live-box{
+  text-align:center !important;
+}
+
+.today-live-box h3,
+.today-live-box p,
+.today-live-box .today-water-count{
+  text-align:center !important;
+}
+
+
+#overview .hero-card{
+  text-align:center;
+  border:1px solid #f3c2d6;
+  background:linear-gradient(180deg,#fff9fc 0%,#fff3f8 100%);
+  border-radius:22px;
+  padding:20px 22px;
+}
+#overview .hero-card h2{
+  text-align:center;
+  font-size:20px;
+  color:#6a4454;
+  font-weight:600;
+  margin:0;
+}
+
+
+/* match text style to weekly focus text */
+.today-highlight p,
+.today-highlight .today-date{
+  margin:0;
+  font-size:16px;
+  font-weight:600;
+  color:#6a4454;
+  text-align:center;
+}
+
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="theme-color" content="#fff3f8">
+
+</head>
+<body>
+<input checked="" id="tab-overview" name="tab" type="radio"/>
+<input id="tab-week1" name="tab" type="radio"/>
+<input id="tab-week2" name="tab" type="radio"/>
+<input id="tab-week3" name="tab" type="radio"/>
+<input id="tab-week4" name="tab" type="radio"/><input id="tab-week5" name="tab" type="radio"/><input id="tab-week6" name="tab" type="radio"/>
+<input id="tab-fatloss" name="tab" type="radio"/>
+<input id="tab-ideas" name="tab" type="radio"/>
+<div class="app">
+<div class="topbar">
+<h1>התפריט של ליאור</h1>
+<p>תפריט חודשי מסודר, טעים, נעים לעין ופשוט למעקב.</p>
+<div class="quick-nav">
+<label for="tab-overview">היום</label>
+<label for="tab-week1">שבוע ראשון</label>
+<label for="tab-week2">שבוע שני</label>
+<label for="tab-week3">שבוע שלישי</label>
+<label for="tab-week4">שבוע רביעי</label><label for="tab-week5">שבוע חמישי</label><label for="tab-week6">שבוע שישי</label>
+<label for="tab-ideas">מתכונים</label><label for="tab-fatloss">טיפים</label></div>
+</div>
+<section class="panel" id="overview">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>את בדרך לחודש מדויק, טעים ומלא התמדה 💗</h2>
+<p>
+</div>
+
+<div class="today-highlight-row">
+  <div class="today-highlight">
+    <h3>היום</h3>
+    <div class="today-date" id="today-real-date">טוען תאריך...</div>
+  </div>
+
+  <div class="today-highlight">
+    <h3>טיפ יומי</h3>
+    <p id="daily-tip-text" class="muted"></p>
+  </div>
+</div>
+
+<div class="soft-card weekly-summary-card" id="weekly-summary-card" style="display:none">
+  <h3 id="weekly-summary-title">✨ סיכום השבוע שלך</h3>
+  <div class="weekly-encouragement" id="weekly-encouragement"></div>
+  <div class="weekly-summary-grid">
+    <div class="weekly-stat">
+      <div class="weekly-stat-label">התמדה השבוע</div>
+      <div class="weekly-stat-value" id="weekly-adherence">0%</div>
+    </div>
+    <div class="weekly-stat">
+      <div class="weekly-stat-label">מים השבוע</div>
+      <div class="weekly-stat-value" id="weekly-water-total">0 כוסות</div>
+      <div class="weekly-stat-sub" id="weekly-water-average">0.0 ליטר ליום</div>
+    </div>
+    <div class="weekly-stat">
+      <div class="weekly-stat-label">היום הכי מאוזן</div>
+      <div class="weekly-stat-value" id="weekly-best-day">—</div>
+      <div class="weekly-stat-sub" id="weekly-best-day-detail"></div>
+    </div>
+    <div class="weekly-stat weekly-focus-stat">
+      <div class="weekly-stat-label">💡 טיפ לשבוע הבא</div>
+      <div class="weekly-stat-sub weekly-focus-text" id="weekly-next-tip"></div>
+    </div>
+  </div>
+</div>
+
+<div class="soft-card weekly-focus-card" id="weekly-focus-card">
+  <h3>המיקוד שלי לשבוע הקרוב</h3>
+  <p class="muted weekly-focus-text" id="weekly-focus-text"></p>
+</div>
+
+<div class="today-row">
+<div class="soft-card today-live-box">
+  <h3>המים שלי היום</h3>
+  <div class="today-water-count" id="today-water-count">0 / 8 כוסות</div>
+</div>
+<div class="soft-card today-live-box">
+  <h3>הארוחות שלי היום</h3>
+  <div class="today-water-count" id="today-meals-count">0 / 6 ארוחות</div>
+</div>
+</div>
+
+<div class="soft-card today-live-box">
+  <h3>ההתקדמות שלי היום</h3>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="today-progress-bar"></div></div>
+    <div class="progress-text" id="today-progress-text">0%</div>
+  </div>
+</div>
+
+</div>
+</section>
+<section class="panel" id="week1">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>תפריט 1</h2>
+<p>שבוע פתיחה מאוזן, משביע ומפנק</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="1">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח + 10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז + סלט גדול</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-1-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-1-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="1">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז + סלט גדול</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט מ-2 פרוסות לחם דגנים + גבינה צהובה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-2-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-2-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="1">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + בטטה בינונית + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח + גבינה צהובה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד מריר</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-3-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-3-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="1">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח + 10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + בטטה בינונית + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-4-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-4-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="1">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + ½ כוס פתיתים + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-5-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-5-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="1">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + ½ כוס פתיתים + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח + 10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן / יוגורט</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-6-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-6-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="1">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-1-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + ½ כוס אורז + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-1-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week1-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week1-day-7-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week1-day-7-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>פרגיות – 8 יחידות</li><li>חזה עוף – 4 יחידות גדולות</li><li>בשר טחון – 600 גרם</li><li>ביצים – 10–12</li><li>קוטג׳ – 3 גביעים</li><li>יוגורט יווני – 5–6</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>לחם דגנים, פיתה ביס</li><li>אבוקדו – 3–4</li><li>ירקות לסלט גדול לכל השבוע</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>פרגיות על המחבת: 2 פרגיות + כפית שמן זית + פפריקה, מלח, פלפל. לצלות 6–7 דקות מכל צד.</li><li>בשר טחון מוקפץ: 200 גרם בשר טחון + בצל + קישוא + פלפל. להקפיץ 10 דקות.</li><li>חזה עוף בתנור: חזה עוף גדול + שום + פפריקה + מעט שמן זית. אפייה 20 דקות על 200 מעלות.</li></ul>
+</div>
+</div>
+</section>
+<section class="panel" id="week2">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>תפריט 2</h2>
+<p>שבוע נעים עם גיוון טעים בבוקר ובערב</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="2">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-8-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-8-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="2">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-9-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-9-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="2">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה + 8 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + תפוח אדמה בינוני + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד מריר</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-10-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-10-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="2">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + תפוח אדמה בינוני + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-11-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-11-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="2">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + בטטה בינונית + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-12-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-12-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="2">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + בטטה בינונית + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-13-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-13-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="2">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-2-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס פתיתים + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-2-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week2-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week2-day-14-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week2-day-14-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>פרגיות – 8 יחידות</li><li>חזה עוף – 4 יחידות</li><li>בשר טחון – 600 גרם</li><li>ביצים – 10</li><li>יוגורט יווני – 5</li><li>קוטג׳ / גבינה לבנה</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>לחם דגנים, פיתה ביס</li><li>אבוקדו – 2–3</li><li>ירקות ופירות</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>קציצות בשר: 200 גרם בשר טחון + בצל קטן + תבלינים. ליצור קציצות ולבשל 20 דקות ברוטב עגבניות.</li><li>תפוח אדמה בתנור: 1 תפוח אדמה בינוני חתוך + כפית שמן זית + מלח. אפייה 30–35 דקות.</li></ul>
+</div>
+</div>
+</section>
+<section class="panel" id="week3">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>תפריט 3</h2>
+<p>שבוע עם חלבון גבוה ושובע טוב</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="3">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח + 10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + ½ כוס אורז + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-15-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-15-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="3">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + ½ כוס אורז + סלט</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-16-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-16-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="3">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון מוקפץ + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד מריר</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-17-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-17-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="3">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון מוקפץ + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-18-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-18-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="3">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס פתיתים + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-19-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-19-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="3">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס פתיתים + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן / יוגורט</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-20-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-20-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="3">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-3-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 חתיכות עוף בתנור + תפוח אדמה + ירקות</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-3-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week3-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week3-day-21-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week3-day-21-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>חזה עוף – 5 יחידות</li><li>פרגיות – 4 יחידות</li><li>עוף לתנור – 4 חתיכות</li><li>בשר טחון – 500–600 גרם</li><li>ביצים – 10</li><li>יוגורטים – 6</li><li>קוטג׳ / גבינות</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>ירקות ופירות</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>עוף בתנור: 2 חתיכות עוף + שום + פפריקה + כפית שמן זית. אפייה 40 דקות.</li><li>מוקפץ בשר: 200 גרם בשר טחון + קישוא + גזר + פלפל. 10 דקות על מחבת חמה.</li></ul>
+</div>
+</div>
+</section>
+<section class="panel" id="week4">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>תפריט 4</h2>
+<p>שבוע סוגר חודש עם שגרה יציבה ונעימה</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="4">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-22-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-22-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="4">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-23-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-23-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="4">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-24-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-24-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="4">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-25-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-25-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="4">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-26-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-26-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="4">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-27-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-27-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="4">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-4-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-4-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week4-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week4-day-28-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week4-day-28-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>פרגיות – 6 יחידות</li><li>חזה עוף – 4 יחידות</li><li>בשר טחון – 600 גרם</li><li>ביצים – 10</li><li>יוגורט / קוטג׳ / גבינות</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>לחם דגנים, פיתה ביס</li><li>אבוקדו – 2–3</li><li>ירקות ופירות</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>קציצות בשר ברוטב: 200 גרם בשר טחון + בצל + מלח + פלפל + פפריקה. לבשל 20 דקות ברוטב עגבניות.</li></ul>
+</div>
+</div>
+</section><section class="panel" id="week5">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>שבוע חמישי</h2>
+<p>שבוע המשך נעים ששומר על הקצב והאיזון</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="5">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-22-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="5">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-23-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="5">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-24-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="5">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-25-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="5">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-26-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="5">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-27-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="5">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-5-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-5-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-28-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>פרגיות – 6 יחידות</li><li>חזה עוף – 4 יחידות</li><li>בשר טחון – 600 גרם</li><li>ביצים – 10</li><li>יוגורט / קוטג׳ / גבינות</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>לחם דגנים, פיתה ביס</li><li>אבוקדו – 2–3</li><li>ירקות ופירות</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>קציצות בשר ברוטב: 200 גרם בשר טחון + בצל + מלח + פלפל + פפריקה. לבשל 20 דקות ברוטב עגבניות.</li></ul>
+</div>
+</div>
+</section><section class="panel" id="week6">
+<div class="panel-inner">
+<div class="hero-card">
+<h2>שבוע שישי</h2>
+<p>שבוע קטן לסיום החודש ברוגע ובהתמדה</p>
+</div>
+<div class="day-card" data-day-index="1" data-day-name="ראשון" data-menu="6">
+<h3>ראשון</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-1" type="radio"/> יוגורט יווני + גרנולה + תותים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-1" type="radio"/> 2 ביצים + 2 פריכיות + גבינה לבנה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-1" type="radio"/> שיבולת שועל עם חלב/משקה שקדים + בננה + קינמון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-1" type="radio"/> חביתה + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-1" type="radio"/> טוסט טונה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-1" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d1-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-22-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-22-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="2" data-day-name="שני" data-menu="6">
+<h3>שני</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-2" type="radio"/> טוסט מלחם מלא עם קוטג׳ + עגבנייה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-2" type="radio"/> סקיר/יוגורט חלבון + תפוח + 10 שקדים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-2" type="radio"/> חביתה + סלט קטן + פרוסת לחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">2 פרגיות + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">טוסט גבינה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-2" type="radio"/> סלט יווני עם בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-2" type="radio"/> מוקפץ ירקות עם חזה עוף</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-2" type="radio"/> טוסט גבינות + ירקות חתוכים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d2-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-23-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-23-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="3" data-day-name="שלישי" data-menu="6">
+<h3>שלישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-3" type="radio"/> פיתה ביס + טונה + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-3" type="radio"/> יוגורט + 2 כפות גרנולה + חצי בננה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-3" type="radio"/> קוטג׳ + קרקרים מלאים + מלפפון</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-3" type="radio"/> טורטייה עם עוף/טונה וירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-3" type="radio"/> סלט טונה גדול + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-3" type="radio"/> חביתה + גבינה לבנה + סלט</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d3-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קוביית שוקולד</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-24-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-24-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="4" data-day-name="רביעי" data-menu="6">
+<h3>רביעי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-4" type="radio"/> 2 ביצים קשות + לחם דגנים + ¼ אבוקדו</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-4" type="radio"/> דייסת שיבולת שועל + תפוח + קינמון</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-4" type="radio"/> יוגורט יווני + אגס + 10 אגוזים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">חזה עוף גדול + בטטה בינונית</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">פיתה ביס + גבינה לבנה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-4" type="radio"/> מרק ירקות + טוסט גבינה</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-4" type="radio"/> סלט עם ביצה קשה וגבינה בולגרית</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-4" type="radio"/> קוטג׳ + לחם מלא + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d4-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-25-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-25-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="5" data-day-name="חמישי" data-menu="6">
+<h3>חמישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-5" type="radio"/> טוסט מוצרלה/גבינה צהובה לייט + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-5" type="radio"/> קוטג׳ + פיתה ביס + סלט קטן</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-5" type="radio"/> שייק יוגורט, בננה ותמר</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט + פרי</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-5" type="radio"/> חזה עוף + סלט גדול</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-5" type="radio"/> חביתה עם פטריות + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-5" type="radio"/> טוסט אבוקדו וביצה + ירקות</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d5-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-26-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-26-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="6" data-day-name="שישי" data-menu="6">
+<h3>שישי</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-6" type="radio"/> ביצה + גבינה לבנה + חלה קלה/לחם מלא + ירקות</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-6" type="radio"/> יוגורט יווני + גרנולה + פרי</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-6" type="radio"/> טוסט עם קוטג׳/גבינה + סלט קטן</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">בננה</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">קציצות בשר 200 גרם + ½ כוס פתיתים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">10 שקדים</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ארוחת שישי</span>
+<span class="meal-desc">🌸 שבת שלום</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d6-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">קינוח קטן</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-27-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-27-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="day-card" data-day-index="7" data-day-name="שבת" data-menu="6">
+<h3>שבת</h3>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m1" type="checkbox"/>
+<span class="time-chip">09:30</span>
+<span class="meal-text">
+<span class="meal-title">בוקר</span>
+<span class="meal-desc">לבחור אחת מאופציות הבוקר של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות בוקר</div><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-7" type="radio"/> שקשוקה קלה + פרוסת לחם מלא</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-7" type="radio"/> פנקייק שיבולת שועל + יוגורט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="b-6-7" type="radio"/> קוטג׳ + ירקות + ½ אבוקדו + קרקרים</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m2" type="checkbox"/>
+<span class="time-chip">12:00</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">תפוח</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m3" type="checkbox"/>
+<span class="time-chip">14:30</span>
+<span class="meal-text">
+<span class="meal-title">צהריים</span>
+<span class="meal-desc">200 גרם בשר טחון + ½ כוס אורז</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m4" type="checkbox"/>
+<span class="time-chip">17:30</span>
+<span class="meal-text">
+<span class="meal-title">ביניים</span>
+<span class="meal-desc">יוגורט קטן</span>
+</span>
+</label>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m5" type="checkbox"/>
+<span class="time-chip">20:00</span>
+<span class="meal-text">
+<span class="meal-title">ערב</span>
+<span class="meal-desc">לבחור אחת מאופציות הערב של היום</span>
+</span>
+</label><div class="daily-options"><div style="font-weight:700;margin:6px 0;color:#9a5372">אופציות ערב</div><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-7" type="radio"/> סלט טונה + ביצה + קרקרים</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-7" type="radio"/> פיצה טורטייה + סלט</label><label style="display:block;font-size:13px;margin:2px 0"><input name="d-6-7" type="radio"/> גבינות, ירקות ולחם מלא</label></div>
+<label class="meal-row">
+<input class="meal-check" data-store="week5-d7-m6" type="checkbox"/>
+<span class="time-chip">22:30</span>
+<span class="meal-text">
+<span class="meal-title">לילה</span>
+<span class="meal-desc">8 שקדים</span>
+</span>
+</label>
+<div class="daily-water">
+<div class="daily-water-title">מעקב מים יומי</div>
+<div class="water-grid">
+<label class="water-cup"><input data-store="week5-day-28-water-1" type="checkbox"/><span>1</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-2" type="checkbox"/><span>2</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-3" type="checkbox"/><span>3</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-4" type="checkbox"/><span>4</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-5" type="checkbox"/><span>5</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-6" type="checkbox"/><span>6</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-7" type="checkbox"/><span>7</span></label>
+<label class="water-cup"><input data-store="week5-day-28-water-8" type="checkbox"/><span>8</span></label>
+</div>
+</div>
+</div>
+<div class="soft-card">
+<h3>רשימת קניות</h3>
+<ul><li>פרגיות – 6 יחידות</li><li>חזה עוף – 4 יחידות</li><li>בשר טחון – 600 גרם</li><li>ביצים – 10</li><li>יוגורט / קוטג׳ / גבינות</li><li>אורז, פתיתים, בטטות, תפוחי אדמה</li><li>לחם דגנים, פיתה ביס</li><li>אבוקדו – 2–3</li><li>ירקות ופירות</li></ul>
+</div>
+<div class="soft-card">
+<h3>מתכונים רלוונטיים</h3>
+<ul><li>קציצות בשר ברוטב: 200 גרם בשר טחון + בצל + מלח + פלפל + פפריקה. לבשל 20 דקות ברוטב עגבניות.</li></ul>
+</div>
+</div>
+</section>
+<section class="panel" id="ideas">
+<div class="panel-inner"><div class="hero-card"><h2>מתכונים</h2><p>ריכזתי לך את המנות לפי קטגוריות כדי שיהיה קל לבחור, לגוון ולהכין.</p></div><div class="soft-card"><h3>ארוחות בוקר</h3><div class="recipe-item"><div class="ingredients-title">טוסט אבוקדו וביצה</div><p class="ingredients">מצרכים: 2 פרוסות לחם דגנים, ½ אבוקדו, ביצה, עגבניות שרי</p></div><div class="recipe-item"><div class="ingredients-title">קערת יוגורט בננה וגרנולה</div><p class="ingredients">מצרכים: יוגורט יווני 200 גרם, בננה, 2–3 כפות גרנולה, 8–10 שקדים</p></div><div class="recipe-item"><div class="ingredients-title">פיתה ביס עם קוטג׳ וירקות</div><p class="ingredients">מצרכים: פיתה ביס, קוטג׳ 150 גרם, מלפפון, עגבנייה</p></div><div class="recipe-item"><div class="ingredients-title">חביתה וירקות</div><p class="ingredients">מצרכים: 2 ביצים, סלט ירקות, 1–2 פרוסות לחם דגנים</p></div><div class="recipe-item"><div class="ingredients-title">טוסט גבינה ועגבנייה</div><p class="ingredients">מצרכים: 2 פרוסות לחם דגנים, גבינה צהובה, עגבנייה</p></div><div class="recipe-item"><div class="ingredients-title">יוגורט עם תפוח ושקדים</div><p class="ingredients">מצרכים: יוגורט 200 גרם, תפוח, 8–10 שקדים</p></div><div class="recipe-item"><div class="ingredients-title">בוקר עם ביצים ואבוקדו</div><p class="ingredients">מצרכים: 2 ביצים, 2 פרוסות לחם דגנים, ½ אבוקדו, סלט</p></div><div class="recipe-item"><div class="ingredients-title">פיתה ביס עם גבינה לבנה</div><p class="ingredients">מצרכים: פיתה ביס, גבינה לבנה, עגבנייה, מלפפון</p></div><div class="recipe-item"><div class="ingredients-title">יוגורט עם פרי</div><p class="ingredients">מצרכים: יוגורט יווני 200 גרם, פרי חתוך, מעט שקדים</p></div><div class="recipe-item"><div class="ingredients-title">טוסט בולגרית ועגבנייה</div><p class="ingredients">מצרכים: 2 פרוסות לחם דגנים, גבינה בולגרית, עגבנייה</p></div></div><div class="soft-card"><h3>ארוחות צהריים</h3><div class="recipe-item"><div class="ingredients-title">קערת פרגיות ואורז אסייתית</div><p class="ingredients">מצרכים: 2 פרגיות, ½ כוס אורז, גזר, מלפפון, בצל ירוק, מעט סויה ושומשום</p></div><div class="recipe-item"><div class="ingredients-title">פרגיות עם פתיתים</div><p class="ingredients">מצרכים: 2 פרגיות, ½ כוס פתיתים, סלט ירקות</p></div><div class="recipe-item"><div class="ingredients-title">חזה עוף עם תפוח אדמה קריספי</div><p class="ingredients">מצרכים: חזה עוף גדול, תפוח אדמה בינוני, פפריקה, שום</p></div><div class="recipe-item"><div class="ingredients-title">קציצות בשר עם בטטה</div><p class="ingredients">מצרכים: 200 גרם בשר טחון, בצל, תבלינים, בטטה בינונית</p></div><div class="recipe-item"><div class="ingredients-title">בשר מוקפץ עם אורז</div><p class="ingredients">מצרכים: 200 גרם בשר טחון, ½ כוס אורז, פלפל, בצל</p></div><div class="recipe-item"><div class="ingredients-title">עוף בתנור עם תפוח אדמה</div><p class="ingredients">מצרכים: 2 חתיכות עוף, תפוח אדמה בינוני, תבלינים, מעט שמן זית</p></div><div class="recipe-item"><div class="ingredients-title">מוקפץ עוף וירקות</div><p class="ingredients">מצרכים: חזה עוף, קישוא, גזר, פלפל, מעט סויה</p></div><div class="recipe-item"><div class="ingredients-title">קערת עוף ובטטה</div><p class="ingredients">מצרכים: חזה עוף גדול, בטטה בינונית, ירקות טריים</p></div><div class="recipe-item"><div class="ingredients-title">פסטה שמנת לייט עם חזה עוף</div><p class="ingredients">מצרכים: חזה עוף, 1 כוס פסטה מבושלת, פטריות, שמנת לבישול לייט</p></div><div class="recipe-item"><div class="ingredients-title">קערת אורז עוף וירקות</div><p class="ingredients">מצרכים: חזה עוף, ½ כוס אורז, גזר, מלפפון, כרוב</p></div></div><div class="soft-card"><h3>ארוחות ערב</h3><div class="recipe-item"><div class="ingredients-title">סלט קיסר עם חזה עוף</div><p class="ingredients">מצרכים: חסה, חזה עוף גדול, עגבניות שרי, מעט פרמזן, רוטב יוגורט</p></div><div class="recipe-item"><div class="ingredients-title">סלט גדול עם חזה עוף ואבוקדו</div><p class="ingredients">מצרכים: חזה עוף גדול, ½ אבוקדו, חסה, מלפפון, עגבנייה</p></div><div class="recipe-item"><div class="ingredients-title">חביתה גבינות עם סלט</div><p class="ingredients">מצרכים: 2 ביצים, גבינה בולגרית או צהובה, ירקות לסלט</p></div><div class="recipe-item"><div class="ingredients-title">סלט קוטג׳ ואבוקדו</div><p class="ingredients">מצרכים: קוטג׳ 200 גרם, ½ אבוקדו, עגבנייה, מלפפון</p></div><div class="recipe-item"><div class="ingredients-title">סלט טונה וביצה</div><p class="ingredients">מצרכים: טונה, ביצה קשה, חסה, עגבנייה, מלפפון</p></div><div class="recipe-item"><div class="ingredients-title">סלט יווני עם גבינות</div><p class="ingredients">מצרכים: מלפפון, עגבנייה, זיתים, גבינה בולגרית, מעט שמן זית</p></div><div class="recipe-item"><div class="ingredients-title">סלט עוף וטחינה</div><p class="ingredients">מצרכים: חזה עוף, חסה, מלפפון, עגבנייה, 1–2 כפות טחינה</p></div><div class="recipe-item"><div class="ingredients-title">חביתה עם גבינה בולגרית</div><p class="ingredients">מצרכים: 2 ביצים, גבינה בולגרית, סלט ירקות</p></div><div class="recipe-item"><div class="ingredients-title">טוסט גבינות</div><p class="ingredients">מצרכים: 2 פרוסות לחם דגנים, גבינה צהובה, גבינה לבנה, עגבנייה</p></div><div class="recipe-item"><div class="ingredients-title">פיתה חזה עוף וסלט</div><p class="ingredients">מצרכים: פיתה ביס, חזה עוף, חסה, עגבנייה, מלפפון</p></div></div></div>
+</section><section class="panel" id="fatloss">
+<div class="panel-inner"><div class="hero-card"><h2>טיפים לשמירה על תזונה ומוטיבציה</h2><p>דגשים קטנים שעוזרים להתמיד לאורך זמן, לשמור על איזון ולהרגיש טוב לאורך כל החודש.</p></div><div class="soft-card"><h3>טיפים חשובים</h3><ul><li>לסדר מראש ירקות חתוכים, יוגורטים, ביצים קשות וחלבונים מבושלים כדי שהבחירה הבריאה תהיה הכי קלה.</li><li>להשתדל לא לדלג על ארוחות. ארוחה מסודרת כל כמה שעות עוזרת למנוע רעב קיצוני ונשנושים.</li><li>להכניס חלבון כמעט בכל ארוחה: ביצים, יוגורט, קוטג׳, חזה עוף, פרגיות או בשר טחון.</li><li>לכוון ל-8 כוסות מים ביום לפחות, ובימים חמים או פעילים אפילו יותר.</li><li>בארוחת ערב עדיף להתמקד בחלבון וירקות, ובפחמימה מתונה יותר אם צריך.</li><li>אם הייתה ארוחה פחות מאוזנת, לא “להתחיל מחדש ביום ראשון” — פשוט לחזור לארוחה הבאה כרגיל.</li><li>בשישי ליהנות בלי רגשות אשם, אבל להגיע לארוחה רעבה במידה ולא מורעבת.</li><li>לשמור בבית נשנושים שתומכים במטרה: שקדים, יוגורט, פירות, גבינות, ירקות חתוכים.</li><li>לזכור שמוטיבציה עולה ויורדת — ההתמדה נשענת בעיקר על שגרה נוחה ופשוטה.</li><li>להסתכל על הצלחה כשמירה על רצף והרגלים, לא רק על מספר במשקל.</li></ul></div><div class="soft-card"><h3>כשיורדת המוטיבציה</h3><ul><li>לבחור רק דבר אחד קטן לשפר היום: עוד מים, עוד ירקות, או ארוחת ערב טובה.</li><li>לסמן וי על ארוחות ומים — עצם הסימון מחזק תחושת שליטה והצלחה.</li><li>להזכיר לעצמך שהמטרה היא לא מושלמות אלא יציבות.</li></ul></div></div>
+</section>
+</div>
+<div class="bottom-nav">
+<div class="bottom-scroll">
+<label for="tab-overview">היום</label>
+<label for="tab-week1">שבוע ראשון</label>
+<label for="tab-week2">שבוע שני</label>
+<label for="tab-week3">שבוע שלישי</label>
+<label for="tab-week4">שבוע רביעי</label><label for="tab-week5">שבוע חמישי</label><label for="tab-week6">שבוע שישי</label>
+<label for="tab-ideas">מתכונים</label><label for="tab-fatloss">טיפים</label></div>
+</div>
+<script>
+(function(){
+  const monthNames = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+  const dayNames = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+  const weekTitles = ["שבוע ראשון","שבוע שני","שבוע שלישי","שבוע רביעי","שבוע חמישי","שבוע שישי"];
+
+  function formatHebrewDate(d){
+    return "ה-" + d.getDate() + " ב" + monthNames[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function pad2(n){
+    return String(n).padStart(2,'0');
+  }
+
+  function dateKey(dateObj){
+    return dateObj.getFullYear() + "-" + pad2(dateObj.getMonth()+1) + "-" + pad2(dateObj.getDate());
+  }
+
+  function generateCalendarMonth(year, month){
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const startDay = firstDay.getDay();
+    const daysInMonth = lastDay.getDate();
+    const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+    const weeks = [];
+    let week = [];
+
+    for (let i = startDay - 1; i >= 0; i--) {
+      const d = new Date(year, month - 1, prevMonthLastDay - i);
+      week.push({
+        day: d.getDate(),
+        month: d.getMonth() + 1,
+        year: d.getFullYear(),
+        dateKey: dateKey(d),
+        inCurrentMonth: false
+      });
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(year, month, day);
+      week.push({
+        day: day,
+        month: month + 1,
+        year: year,
+        dateKey: dateKey(d),
+        inCurrentMonth: true
+      });
+      if (week.length === 7) {
+        weeks.push(week);
+        week = [];
+      }
+    }
+
+    let nextDay = 1;
+    while (week.length > 0 && week.length < 7) {
+      const d = new Date(year, month + 1, nextDay++);
+      week.push({
+        day: d.getDate(),
+        month: d.getMonth() + 1,
+        year: d.getFullYear(),
+        dateKey: dateKey(d),
+        inCurrentMonth: false
+      });
+    }
+
+    if (week.length === 7) weeks.push(week);
+    return weeks;
+  }
+
+  function getCurrentInfo(){
+    const now = new Date();
+    const todayKey = dateKey(now);
+    const weeks = generateCalendarMonth(now.getFullYear(), now.getMonth());
+    let menuNum = 1;
+    let dayIndex = now.getDay() + 1;
+
+    weeks.forEach(function(week, wIndex){
+      week.forEach(function(dayObj, dIndex){
+        if (dayObj.dateKey === todayKey) {
+          menuNum = wIndex + 1;
+          dayIndex = dIndex + 1;
+        }
+      });
+    });
+
+    return { now, todayKey, menuNum, dayIndex, weeks };
+  }
+
+  function getDayDateKeyForElement(el){
+    const card = el.closest('.day-card');
+    return card ? (card.getAttribute('data-calendar-date') || '') : '';
+  }
+
+  function getStorageKey(el){
+    if (el.type === 'checkbox' && el.hasAttribute('data-store')) {
+      const dayKey = getDayDateKeyForElement(el);
+      if (dayKey) {
+        return 'lior-app-day-' + dayKey + '-' + el.getAttribute('data-store');
+      }
+      return 'lior-app-' + el.getAttribute('data-store');
+    }
+
+    if (el.type === 'radio' && el.name) {
+      const dayKey = getDayDateKeyForElement(el);
+      if (dayKey) {
+        return 'lior-app-day-' + dayKey + '-radio-' + el.name;
+      }
+      return 'lior-app-radio-' + el.name;
+    }
+
+    return '';
+  }
+
+  function saveStateForElement(el){
+    try {
+      const key = getStorageKey(el);
+      if (!key) return;
+
+      if (el.type === 'checkbox') {
+        localStorage.setItem(key, el.checked ? '1' : '0');
+      } else if (el.type === 'radio') {
+        if (el.checked) {
+          localStorage.setItem(key, el.value || '1');
+        }
+      }
+    } catch(e) {}
+  }
+
+  function loadSavedState(){
+    try {
+      document.querySelectorAll('.meal-check, .water-cup input[type="checkbox"], .daily-options input[type="radio"]').forEach(function(el){
+        const key = getStorageKey(el);
+        if (!key) return;
+
+        if (el.type === 'checkbox') {
+          const saved = localStorage.getItem(key);
+          el.checked = saved === '1';
+          if (el.classList.contains('meal-check')) {
+            const row = el.closest('.meal-row');
+            if (row) row.classList.toggle('done', el.checked);
+          }
+        } else if (el.type === 'radio') {
+          const saved = localStorage.getItem(key);
+          el.checked = !!saved && (saved === (el.value || '1'));
+        }
+      });
+    } catch(e) {}
+  }
+
+  function clearVisibleDaySelections(){
+    document.querySelectorAll('.meal-check, .water-cup input[type="checkbox"], .daily-options input[type="radio"]').forEach(function(el){
+      if (el.type === 'checkbox') {
+        el.checked = false;
+        if (el.classList.contains('meal-check')) {
+          const row = el.closest('.meal-row');
+          if (row) row.classList.remove('done');
+        }
+      } else if (el.type === 'radio') {
+        el.checked = false;
+      }
+    });
+  }
+
+  function setLabelVisibility(weekNum, isVisible){
+    document.querySelectorAll('label[for="tab-week' + weekNum + '"]').forEach(function(label){
+      label.classList.toggle('hidden-week-label', !isVisible);
+    });
+    const panel = document.getElementById('week' + weekNum);
+    if (panel) panel.classList.toggle('hidden-week-panel', !isVisible);
+  }
+
+  function applyCalendarToWeeks(){
+    const info = getCurrentInfo();
+    const year = info.now.getFullYear();
+    const month = info.now.getMonth();
+    const weeks = info.weeks;
+
+    const subtitle = document.querySelector('.topbar p');
+    if (subtitle) {
+      subtitle.textContent = 'תפריט חודשי מסודר לפי השבועות הקלנדריים של ' + monthNames[month] + ' ' + year + '.';
+    }
+
+    for (let weekNum = 1; weekNum <= 6; weekNum++) {
+      const section = document.getElementById('week' + weekNum);
+      const weekData = weeks[weekNum - 1];
+      const visible = !!(section && weekData);
+      setLabelVisibility(weekNum, visible);
+      if (!visible) continue;
+
+      const heroTitle = section.querySelector('.hero-card h2');
+      const heroText = section.querySelector('.hero-card p');
+      if (heroTitle) heroTitle.textContent = weekTitles[weekNum - 1];
+      if (heroText && weekData) {
+        const first = weekData[0];
+        const last = weekData[6];
+        
+// dates removed from week header
+const navLabel = document.querySelector('label[for="tab-week' + weekNum + '"]');
+if(navLabel){
+  const dateLine = first.day + '.' + first.month + ' – ' + last.day + '.' + last.month;
+  if(!navLabel.querySelector('.week-nav-dates')){
+    const small = document.createElement('span');
+    small.className = 'week-nav-dates';
+    small.textContent = dateLine;
+    navLabel.appendChild(small);
+  } else {
+    navLabel.querySelector('.week-nav-dates').textContent = dateLine;
+  }
+}
+
+        
+      }
+
+      const cards = section.querySelectorAll('.day-card');
+      cards.forEach(function(card, idx){
+        const dayObj = weekData[idx];
+        const dayName = card.getAttribute('data-day-name') || dayNames[idx] || '';
+        card.setAttribute('data-calendar-date', dayObj.dateKey);
+        card.classList.toggle('outside-month', !dayObj.inCurrentMonth);
+        card.classList.toggle('is-today', dayObj.dateKey === info.todayKey);
+
+        const h3 = card.querySelector('h3');
+        if (h3) {
+          h3.innerHTML = '<span class="day-heading"><span class="day-name-label">' + dayName + '</span><span class="day-date">' + dayObj.day + '.' + dayObj.month + '</span></span>';
+        }
+      });
+    }
+
+    const checkedTab = document.querySelector('input[name="tab"]:checked');
+    if (checkedTab && /^tab-week[56]$/.test(checkedTab.id)) {
+      const num = Number(checkedTab.id.replace('tab-week',''));
+      if (num > weeks.length) {
+        const todayTab = document.getElementById('tab-week' + info.menuNum);
+        if (todayTab) todayTab.checked = true;
+      }
+    }
+  }
+
+  function openTodayTab(){
+    const todayTab = document.getElementById('tab-overview');
+    if (todayTab) todayTab.checked = true;
+  }
+
+
+  let activeCalendarDayKey = '';
+
+  function refreshForNewCalendarDayIfNeeded(){
+    const currentKey = dateKey(new Date());
+    if (!activeCalendarDayKey) {
+      activeCalendarDayKey = currentKey;
+      return;
+    }
+    if (currentKey !== activeCalendarDayKey) {
+      activeCalendarDayKey = currentKey;
+      applyCalendarToWeeks();
+      clearVisibleDaySelections();
+      loadSavedState();
+      openTodayTab();
+      updateTodayDashboard();
+    updateWeeklyUI();
+    }
+  }
+
+  function getTodayCard(){
+    const info = getCurrentInfo();
+    return document.querySelector('.day-card[data-menu="' + info.menuNum + '"][data-day-index="' + info.dayIndex + '"]');
+  }
+
+  function updateTodayDashboard(){
+    const info = getCurrentInfo();
+    const dateEl = document.getElementById('today-real-date');
+    const waterCountEl = document.getElementById('today-water-count');
+    const waterDetailEl = document.getElementById('today-water-detail');
+    const mealsCountEl = document.getElementById('today-meals-count');
+    const mealsDetailEl = document.getElementById('today-meals-detail');
+    const progressBarEl = document.getElementById('today-progress-bar');
+    const progressTextEl = document.getElementById('today-progress-text');
+    const progressDetailEl = document.getElementById('today-progress-detail');
+
+    if (dateEl) dateEl.textContent = formatHebrewDate(info.now);
+
+    const dayCard = getTodayCard();
+    if (!dayCard) {
+      if (waterCountEl) waterCountEl.textContent = '0 / 8 כוסות';
+      if (mealsCountEl) mealsCountEl.textContent = '0 / 6 ארוחות';
+      if (progressTextEl) progressTextEl.textContent = '0%';
+      if (progressBarEl) progressBarEl.style.width = '0%';
+      return;
+    }
+
+    const waterChecked = dayCard.querySelectorAll('.water-cup input[type="checkbox"]:checked').length;
+    const waterTotal = dayCard.querySelectorAll('.water-cup input[type="checkbox"]').length;
+    const mealChecks = Array.from(dayCard.querySelectorAll('.meal-check'));
+    const mealsDone = mealChecks.filter(function(el){ return el.checked; }).length;
+    const pct = mealChecks.length ? Math.round((mealsDone / mealChecks.length) * 100) : 0;
+    const dayName = dayCard.getAttribute('data-day-name') || dayNames[info.dayIndex - 1] || '';
+    const shortDate = dayCard.getAttribute('data-calendar-date') || info.todayKey;
+
+    if (waterCountEl) waterCountEl.textContent = waterChecked + ' / ' + waterTotal + ' כוסות';
+    if (waterDetailEl) waterDetailEl.textContent = 'מבוסס על הסימונים שלך היום';
+    if (mealsCountEl) mealsCountEl.textContent = mealsDone + ' / ' + mealChecks.length + ' ארוחות';
+    if (mealsDetailEl) mealsDetailEl.textContent = 'כאן תראי כמה ארוחות סומנו היום';
+    if (progressBarEl) progressBarEl.style.width = pct + '%';
+    if (progressTextEl) progressTextEl.textContent = pct + '%';
+    if (progressDetailEl) progressDetailEl.textContent = 'ההתקדמות מחושבת לפי הארוחות שסימנת היום';
+  }
+
+  function initApp(){
+    activeCalendarDayKey = dateKey(new Date());
+    applyCalendarToWeeks();
+    clearVisibleDaySelections();
+    loadSavedState();
+    openTodayTab();
+    updateTodayDashboard();
+
+    document.querySelectorAll('.meal-check, .water-cup input[type="checkbox"], .daily-options input[type="radio"]').forEach(function(el){
+      el.addEventListener('change', function(){
+        saveStateForElement(el);
+        if (el.classList.contains('meal-check')) {
+          const row = el.closest('.meal-row');
+          if (row) row.classList.toggle('done', el.checked);
+        }
+        updateTodayDashboard();
+        updateWeeklyUI();
+      });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initApp);
+  setInterval(refreshForNewCalendarDayIfNeeded, 60000);
+  window.addEventListener('pageshow', function(){
+    activeCalendarDayKey = dateKey(new Date());
+    applyCalendarToWeeks();
+    clearVisibleDaySelections();
+    loadSavedState();
+    openTodayTab();
+    updateTodayDashboard();
+    updateWeeklyUI();
+  });
+})();
+</script>
+
+
+
+
+<script>
+const DAILY_TIPS = [
+"שתיית כוס מים לפני ארוחה עוזרת לשובע.",
+"נסי להתחיל את היום עם חלבון בארוחת הבוקר.",
+"ירקות בכל ארוחה משפרים שובע ואיזון.",
+"לאכול לאט עוזר להרגיש שובע מוקדם יותר.",
+"שינה טובה בלילה משפיעה על תחושת רעב.",
+"הליכה קצרה אחרי ארוחה משפרת עיכול.",
+"להחזיק חטיף בריא בתיק למקרה רעב.",
+"להוסיף ירק לכל כריך.",
+"חלבון בכל ארוחה שומר על מסת שריר.",
+"שתיית מים מפחיתה נשנושים מיותרים.",
+"עדיף פרי שלם ממיץ.",
+"להכין ירקות חתוכים מראש.",
+"ארוחת ערב קלה עוזרת לשינה.",
+"להוסיף ירק לפני התוספת.",
+"להקשיב לתחושת השובע.",
+"להעדיף אפייה או צלייה על טיגון.",
+"להתחיל ארוחה עם סלט קטן.",
+"לאכול בלי מסכים.",
+"שעות אכילה קבועות מאזנות רעב.",
+"אגוזים הם נשנוש מצוין במידה.",
+"שתיית מים לפני קפה נוסף.",
+"הכנת ארוחות מראש מקלה על התמדה.",
+"חלבון בבוקר מפחית רעב בהמשך היום.",
+"לאכול צבעוני – יותר ויטמינים.",
+"להעדיף דגנים מלאים.",
+"לימון מוסיף טעם בלי קלוריות.",
+"תנועה קצרה במהלך היום חשובה.",
+"לא לדלג על ארוחות.",
+"בישול ביתי עדיף מאוכל מוכן.",
+"להוסיף ירקות למנות חמות.",
+"צלחת קטנה עוזרת לשליטה בכמות.",
+"לא לנשנש מתוך האריזה.",
+"לשלב קטניות בתפריט.",
+"בקבוק מים לידך במהלך היום.",
+"לאכול עד שובע נעים.",
+"קינוח קטן עדיף על גדול.",
+"לנסות מתכון בריא חדש.",
+"דגים פעמיים בשבוע.",
+"כוס מים מיד כשקמים.",
+"הליכה יומית קצרה.",
+"חלבון רזה בארוחות.",
+"עשבי תיבול מוסיפים טעם.",
+"להפחית משקאות ממותקים.",
+"יוגורט טבעי עדיף ממותק.",
+"אבוקדו במידה.",
+"רשימת קניות לפני סופר.",
+"לבדוק אם הרעב אמיתי.",
+"לסיים ארוחה בתחושת קלילות.",
+"כל יום הוא התחלה חדשה.",
+"לחייך על התקדמות קטנה."
+];
+
+function updateDailyTip(){
+  const el = document.getElementById("daily-tip-text");
+  if(!el) return;
+  const today = new Date();
+  const start = new Date(today.getFullYear(), 0, 1);
+  const dayIndex = Math.floor((today - start) / (1000*60*60*24));
+  const tipIndex = dayIndex % DAILY_TIPS.length;
+  el.textContent = DAILY_TIPS[tipIndex];
+}
+
+document.addEventListener("DOMContentLoaded", function(){ updateDailyTip(); updateWeeklyUI(); });
+window.addEventListener("pageshow", function(){ updateDailyTip(); updateWeeklyUI(); });
+</script>
+
+<script>
+const WEEKLY_TIPS = [
+"נסי להתחיל כל יום בכוס מים לפני הקפה.",
+"השבוע נתמקד בארוחת בוקר מסודרת בכל יום.",
+"נסי להוסיף עוד כוס מים אחת אחרי ארוחת צהריים.",
+"השבוע נתמקד בסימון הארוחות בזמן אמת.",
+"נסי להכין מראש נשנוש אחד בריא לכל יום.",
+"להוסיף ירקות לפחות לשתי ארוחות ביום.",
+"להתחיל ארוחה לאט ולהקשיב לשובע.",
+"להקפיד על מים גם בין הארוחות.",
+"להעדיף חלבון בארוחת הבוקר.",
+"לתכנן מראש את ארוחת הערב של כל יום.",
+"להחזיק בקבוק מים זמין לידך לאורך היום.",
+"להימנע מדילוג על ארוחה עיקרית.",
+"להוסיף פרי אחד ביום במקום נשנוש פחות מדויק.",
+"להכין מראש ירקות חתוכים למקרר.",
+"להקפיד על סימון מים כבר מהבוקר.",
+"להפוך את ארוחת הערב לקלה ונעימה יותר.",
+"להוסיף הליכה קצרה אחרי ארוחה אחת ביום.",
+"להתחיל כל בוקר בבחירה קטנה טובה אחת.",
+"להשאיר בקבוק מים גלוי לעין.",
+"להתמקד השבוע ברצף ולא בשלמות.",
+"להוסיף חלבון לעוד ארוחה אחת ביום.",
+"לשתות מים לפני כל ארוחה עיקרית.",
+"להקשיב לגוף לפני נשנוש אוטומטי.",
+"להכין מראש ארוחת ביניים זמינה.",
+"להוסיף סלט או ירק לארוחת צהריים.",
+"להשאיר את הבחירות פשוטות וקלות.",
+"להתמקד השבוע בארוחות מסודרות בערב.",
+"להעדיף ישיבה רגועה בזמן האוכל.",
+"להוסיף עוד רגע של תשומת לב לפני ארוחה.",
+"להקפיד השבוע על בוקר רגוע ומסודר.",
+"להפחית נשנוש מתוך הרגל ולבחור במודע.",
+"להוסיף מים גם אחרי פעילות או הליכה.",
+"להכין רשימה קטנה של מה שעובד לך.",
+"להשלים מים עד אחר הצהריים ולא רק בערב.",
+"להתמקד השבוע בשתייה עקבית לאורך היום.",
+"להתחיל כל יום עם סימון ראשון קטן.",
+"להעדיף נשנוש פשוט ומדויק במקום אקראי.",
+"להקדיש רגע לתכנון של היום כבר בבוקר.",
+"להוסיף צבע לצלחת עם ירק או פרי.",
+"להפוך את המעקב להרגל קליל ולא כבד.",
+"להתמקד השבוע בארוחת ערב מסודרת יותר.",
+"להחזיק אופציה בריאה זמינה כשעסוקים.",
+"להשלים עוד כוס מים לפני סוף היום.",
+"להזכיר לעצמך שעקביות חשובה משלמות.",
+"להמשיך במה שכבר עבד לך בשבוע שעבר.",
+"להוסיף עוד סימון אחד ביום ולבנות רצף.",
+"להתמקד בבחירות פשוטות שקל לשמור עליהן.",
+"להשאיר את השבוע קל, מדויק ונעים.",
+"לתת מקום להתקדמות קטנה בכל יום.",
+"להזכיר לעצמך שכל יום הוא התחלה טובה."
+];
+
+const WEEKLY_MESSAGES = [
+"כל הכבוד על ההתמדה השבוע 👏",
+"שבוע חדש מתחיל ואת כבר בדרך הנכונה ✨",
+"ההתקדמות שלך נבנית יום אחרי יום 🌿",
+"עוד שבוע של בחירות טובות 🌸",
+"צעדים קטנים יוצרים שינוי גדול 💪",
+"התמדה שקטה עושה עבודה גדולה ✨",
+"את בונה לעצמך שבוע טוב, צעד אחרי צעד 🌿",
+"כל סימון קטן הוא התקדמות אמיתית 👏",
+"שבוע חדש, הזדמנות חדשה ונעימה 🌸",
+"את עושה את זה בדרך שלך וזה עובד 💪"
+];
+
+function startOfWeekSunday(date){
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - d.getDay());
+  d.setHours(0,0,0,0);
+  return d;
+}
+function addDays(date, days){
+  const d = new Date(date);
+  d.setDate(d.getDate() + days);
+  return d;
+}
+function weekIndexForDate(date){
+  const start = startOfWeekSunday(date);
+  return Math.floor(start.getTime() / (7 * 24 * 60 * 60 * 1000));
+}
+function getCurrentWeekFocus(){
+  const idx = ((weekIndexForDate(new Date()) % WEEKLY_TIPS.length) + WEEKLY_TIPS.length) % WEEKLY_TIPS.length;
+  return WEEKLY_TIPS[idx];
+}
+function getWeeklyMessage(){
+  const idx = ((weekIndexForDate(new Date()) % WEEKLY_MESSAGES.length) + WEEKLY_MESSAGES.length) % WEEKLY_MESSAGES.length;
+  return WEEKLY_MESSAGES[idx];
+}
+function getStoredCheckboxValue(key){
+  try {
+    return localStorage.getItem(key) === '1' ? 1 : 0;
+  } catch(e) {
+    return 0;
+  }
+}
+function getLastWeekSummaryData(){
+  const today = new Date();
+  const currentWeekStart = startOfWeekSunday(today);
+  const previousWeekStart = addDays(currentWeekStart, -7);
+
+  let waterDone = 0;
+  let mealDone = 0;
+  const waterTotal = 56;
+  const mealTotal = 42;
+  let bestDayName = '—';
+  let bestDayScore = -1;
+  let bestDayMeals = 0;
+  let bestDayWater = 0;
+  const dayNames = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(previousWeekStart, i);
+    const key = dateKey(d);
+    let dayMeals = 0;
+    let dayWater = 0;
+
+    for (let m = 1; m <= 6; m++) {
+      dayMeals += getStoredCheckboxValue('lior-app-day-' + key + '-week' + (i+1) + '-d' + (i+1) + '-m' + m);
+    }
+
+    // Because storage is keyed by actual rendered week/menu number, we need to search all possible week/menu numbers.
+    dayMeals = 0;
+    dayWater = 0;
+    for (let weekNum = 1; weekNum <= 6; weekNum++) {
+      for (let mealNum = 1; mealNum <= 6; mealNum++) {
+        dayMeals += getStoredCheckboxValue('lior-app-day-' + key + '-week' + weekNum + '-d' + (i+1) + '-m' + mealNum);
+      }
+      for (let waterNum = 1; waterNum <= 8; waterNum++) {
+        dayWater += getStoredCheckboxValue('lior-app-day-' + key + '-week' + weekNum + '-day-' + (i+1) + '-water-' + waterNum);
+      }
+    }
+
+    waterDone += Math.min(dayWater, 8);
+    mealDone += Math.min(dayMeals, 6);
+
+    const score = Math.min(dayMeals, 6) + Math.min(dayWater, 8);
+    if (score > bestDayScore) {
+      bestDayScore = score;
+      bestDayName = dayNames[i];
+      bestDayMeals = Math.min(dayMeals, 6);
+      bestDayWater = Math.min(dayWater, 8);
+    }
+  }
+
+  const totalDone = waterDone + mealDone;
+  const totalPossible = waterTotal + mealTotal;
+  const adherence = totalPossible ? Math.round((totalDone / totalPossible) * 100) : 0;
+  const avgLiters = ((waterDone / 4) / 7).toFixed(1);
+
+  return {
+    adherence,
+    waterDone,
+    avgLiters,
+    bestDayName,
+    bestDayMeals,
+    bestDayWater
+  };
+}
+function updateWeeklyUI(){
+  const focusEl = document.getElementById('weekly-focus-text');
+  if (focusEl) focusEl.textContent = getCurrentWeekFocus();
+
+  const summaryCard = document.getElementById('weekly-summary-card');
+  if (!summaryCard) return;
+
+  const today = new Date();
+  const isSunday = today.getDay() === 0;
+  summaryCard.style.display = isSunday ? 'block' : 'none';
+  if (!isSunday) return;
+
+  const data = getLastWeekSummaryData();
+  const encouragementEl = document.getElementById('weekly-encouragement');
+  const adherenceEl = document.getElementById('weekly-adherence');
+  const waterTotalEl = document.getElementById('weekly-water-total');
+  const waterAverageEl = document.getElementById('weekly-water-average');
+  const bestDayEl = document.getElementById('weekly-best-day');
+  const bestDayDetailEl = document.getElementById('weekly-best-day-detail');
+  const nextTipEl = document.getElementById('weekly-next-tip');
+
+  if (encouragementEl) encouragementEl.textContent = getWeeklyMessage();
+  if (adherenceEl) adherenceEl.textContent = data.adherence + '%';
+  if (waterTotalEl) waterTotalEl.textContent = data.waterDone + ' כוסות השבוע';
+  if (waterAverageEl) waterAverageEl.textContent = 'ממוצע יומי: ' + data.avgLiters + ' ליטר';
+  if (bestDayEl) bestDayEl.textContent = data.bestDayName;
+  if (bestDayDetailEl) bestDayDetailEl.textContent = data.bestDayMeals + ' ארוחות • ' + data.bestDayWater + ' כוסות מים';
+  if (nextTipEl) nextTipEl.textContent = getCurrentWeekFocus();
+}
+</script>
+
+</body>
